@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>
 @font-face{font-family:Figtree;src:url(vendor/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#1c190f);--ink:light-dark(#1b1810,#fbf3da);--panel:light-dark(#fff,#2b2719);--line:light-dark(#8a7c4a,#8d8260);--btn:light-dark(#1b1810,#ffd23f);--on:light-dark(#fff,#1b1810)}
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#1c190f);--ink:light-dark(#1b1810,#fbf3da);--sheet:light-dark(#fff,#12100a);--edge:light-dark(#e6e2d8,#4a4431);--panel:light-dark(#fff,#2b2719);--line:light-dark(#8a7c4a,#8d8260);--btn:light-dark(#1b1810,#ffd23f);--on:light-dark(#fff,#1b1810)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -25,32 +25,47 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--panel)}dialog::backd
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-header,main{max-width:1000px;margin:auto;padding:0 16px}
-header{padding-top:calc(20px + env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-h1{font-size:32px;line-height:1.05;font-weight:800;margin:0}
-#q{flex:1 0 100%}#state{margin:12px 0 0;font-size:14px}
-#todo{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:2;box-shadow:0 6px 18px #0003;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--panel);border:1.5px solid var(--line)}#todo p{margin:0;line-height:1.3}#todo span{display:block;font-size:14px}#todo button{flex:none}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:18px 0 40px}
-.card{aspect-ratio:1.586;height:auto;border-radius:14px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 3px 0 #0003;overflow:hidden}
-.card b{font-size:20px;line-height:1.1;font-weight:800;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.card span{font-size:13px;display:flex;justify-content:space-between;align-items:flex-end}.logo{width:52px;height:52px;border-radius:50%;background:#fff;flex:none}
+body{min-height:100dvh;display:flex;flex-direction:column}
+header,#hero,#state,#find,#empty,main>*{width:100%;max-width:760px;margin-inline:auto}
+header{padding:calc(22px + env(safe-area-inset-top)) 22px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-size:40px;line-height:1;letter-spacing:-.035em;font-weight:800;margin:0}#nbc{font-weight:600}
+#find{display:flex;gap:6px;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;position:sticky;top:0;background:var(--bg);z-index:3}#q{flex:1;border-radius:25px!important;padding-inline:20px!important;border-color:transparent!important;min-height:50px!important}
+#herow{padding:0 16px 20px}#hero{display:block;height:auto;border-radius:26px;padding:16px;text-align:left;font-weight:600}
+#hero:active,.card:active{transform:scale(.98)}
+#ht{display:flex;align-items:center;gap:12px;margin-bottom:14px}#ht b{flex:1;font-size:22px;line-height:1.1;font-weight:800;overflow-wrap:anywhere}#ht span{font-size:14px}#ht .logo{width:46px;height:46px}
+#hc{display:block;background:#fff;color:#111;border-radius:16px;padding:16px 14px 12px;text-align:center}#hc svg{display:block;width:100%;height:78px}#hc.sq svg{width:auto;height:130px;margin:auto}#hc i{display:block;font-style:normal;font-size:17px;margin-top:8px;overflow-wrap:anywhere;max-height:3em;overflow:hidden;font-variant-numeric:tabular-nums}
+#state{margin-block:0;padding:0 22px 14px;font-size:14px}
+main{flex:1;background:var(--sheet);border-radius:32px 32px 0 0;padding:24px 14px calc(118px + env(safe-area-inset-bottom))}
+#todo{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:2;box-shadow:0 6px 18px #0003;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;padding:12px 14px;border-radius:18px;background:var(--panel);border:1.5px solid var(--line)}#todo p{margin:0;line-height:1.3}#todo span{display:block;font-size:14px}#todo button{flex:none;border-radius:22px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:22px 6px;padding-bottom:34px}
+.card{height:auto;padding:0;border-radius:28px;display:flex;flex-direction:column;align-items:center;gap:8px;line-height:1.2;font-size:15px}
+.tile{position:relative;width:98px;height:98px;border-radius:30px;border:1px solid var(--edge);display:grid;place-items:center;font-size:36px;font-weight:800}.tile .logo{width:92px;height:92px;background:transparent}
+.star{position:absolute;top:-5px;right:-5px;width:28px;height:28px;border-radius:50%;background:#ffd23f;color:#1b1810;border:2px solid var(--sheet);display:grid;place-items:center}
+.card b{font-weight:600;overflow-wrap:anywhere;max-width:112px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.logo{width:52px;height:52px;border-radius:50%;background:#fff;flex:none}
+#dock{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom)/2);z-index:2;display:flex;gap:10px;width:min(420px,100% - 36px);margin:auto}
+#dock button{height:58px;border-radius:29px;box-shadow:0 8px 22px #0004}#go{flex:1;background:#1b1810;color:#fff;display:flex;align-items:center;gap:12px;font-size:17px;padding:0 22px}#add{width:58px;padding:0;background:#ffd23f;color:#1b1810;display:grid;place-items:center}
+@media(prefers-color-scheme:dark){#go{box-shadow:0 0 0 1px #6d6546}}
 #lg{display:flex!important;align-items:center;gap:10px;min-height:52px}#lw{display:grid;gap:6px}#lw small{font-size:14px}#lres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#lres:empty,#lmsg:empty{display:none}#lres button{background:#fff;border:1.5px solid var(--line);height:72px;padding:8px}#lres img{width:100%;height:100%;object-fit:contain;display:block}#lf{position:relative;min-height:44px;border-radius:12px;place-items:center;align-content:center;cursor:pointer}#lf:focus-within{outline:3px solid #2f6bff}#lfile{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}#lg input{width:22px;height:22px}
-#empty{text-align:center;padding:26px 0 40px}#empty p{max-width:36ch;margin:12px auto 20px}#empty h2{font-size:24px;line-height:1.1;margin:18px 0 0}
+#empty{text-align:center;padding:26px 16px 40px}#empty p{max-width:36ch;margin:12px auto 20px}#empty h2{font-size:24px;line-height:1.1;margin:18px 0 0}
 #empty button{margin:4px}#add2{background:transparent;color:inherit;border:1.5px solid var(--line)}
-footer{display:flex;flex-wrap:wrap;gap:10px;padding:6px 0 calc(28px + env(safe-area-inset-bottom))}footer p{flex:1 0 100%;margin:0;font-size:14px}
+footer{display:flex;flex-wrap:wrap;gap:10px;padding:6px 4px 0}footer p{flex:1 0 100%;margin:0;font-size:14px}
 #empty svg{width:min(300px,80%)}
 </style>
-<header><h1>Mes cartes</h1><button class="go" id="add">Ajouter une carte</button>
-<input id="q" type="search" placeholder="Chercher une carte" aria-label="Chercher une carte" hidden></header>
-<main><p id="state" role="status">Chargement de tes cartes…</p>
-<div id="todo" hidden><p><b>Sauvegarde à réaliser</b><span id="tn"></span></p><button class="go" id="tb">Sauvegarder</button></div>
-<div id="grid"></div>
+<header id="head"><h1>Mes cartes</h1><span id="nbc"></span></header>
+<div id="find" hidden><input id="q" type="search" placeholder="Nom de l'enseigne" aria-label="Chercher une carte" autocomplete="off" enterkeyhint="search"><button id="stop">Annuler</button></div>
+<div id="herow" hidden><button id="hero"><span id="ht"></span><span id="hc"></span></button></div>
+<p id="state" role="status"></p>
 <section id="empty" hidden>
 <svg viewBox="0 0 300 200" aria-hidden="true"><g transform="rotate(-10 150 110)"><rect x="55" y="22" width="190" height="120" rx="13" fill="#0a7d5a"/></g><g transform="rotate(-3 150 110)"><rect x="55" y="40" width="190" height="120" rx="13" fill="#e4432d"/></g><g transform="rotate(5 150 110)"><rect x="55" y="62" width="190" height="120" rx="13" fill="#2450c8"/><rect x="72" y="106" width="156" height="60" rx="6" fill="#fff"/><path d="M82 114v44M88 114v44M97 114v44M108 114v44M113 114v44M124 114v44M136 114v44M141 114v44M152 114v44M161 114v44M166 114v44M178 114v44M189 114v44M194 114v44M205 114v44M217 114v44" stroke="#111" stroke-width="3.4"/><rect x="72" y="80" width="80" height="11" rx="5" fill="#fff"/></g></svg>
 <h2>Ton portefeuille est vide</h2>
 <p>Restaure ta sauvegarde, ou importe d'un coup des captures d'écran de tes cartes.</p>
 <button class="go" id="rest2">Restaurer ma sauvegarde</button> <button class="go" id="add2">Importer des captures</button></section>
+<main id="sheet"><div id="todo" hidden><p><b>Sauvegarde à réaliser</b><span id="tn"></span></p><button class="go" id="tb">Sauvegarder</button></div>
+<div id="grid"></div>
+
 <footer><button class="line" id="exp">Sauvegarder mes cartes</button><button class="line" id="rest">Restaurer une sauvegarde</button><p>Tes cartes sont enregistrées uniquement sur ce téléphone. Fais une sauvegarde de temps en temps. <span id="ver"></span></p><input type="file" id="rfile" accept="application/json,.json" hidden></footer></main>
+<nav id="dock"><button id="go"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>Chercher</button><button id="add" aria-label="Ajouter une carte"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></button></nav>
 
 <style>
 #form{width:min(480px,100%);max-height:calc(96dvh - env(safe-area-inset-top));border-radius:20px;padding:20px 16px;margin:auto}
@@ -115,15 +130,41 @@ const okCol=c=>/^#[0-9a-f]{6}$/i.test(c)?c:CO[0];
 
 const logoOf=c=>c.nologo?'':c.logo||'';
 const pic=l=>{if(!/^data:image\/png;base64,[\w+/=]+$/.test(l||''))return null;const i=new Image();i.src=l;i.alt='';i.className='logo';return i};
+// Fond de la tuile : la couleur du bord du logo, pour que la pastille s'y fonde
+const tint={};
+async function edge(l,el){
+  try{
+    if(!tint[l]){const i=new Image();i.src=l;await i.decode();const c=document.createElement('canvas'),x=c.getContext('2d');c.width=c.height=144;x.drawImage(i,0,0,144,144);
+      const a=x.getImageData(1,1,1,1).data,p=a[3]>200?a:x.getImageData(72,4,1,1).data;tint[l]=`rgb(${p[0]},${p[1]},${p[2]})`}
+    el.style.background=tint[l];
+  }catch{el.style.background='#fff'}
+}
+let finding=false;
 function draw(){
-  const all=Object.entries(cards),q=low($('q').value.trim());
-  const l=all.filter(([,c])=>low(c.nom+' '+(c.note||'')).includes(q)).sort((a,b)=>(b[1].fav?1:0)-(a[1].fav?1:0)||(b[1].vu||0)-(a[1].vu||0)||a[1].nom.localeCompare(b[1].nom,'fr'));
-  $('q').hidden=all.length<5&&!q;const m=dirty();$('todo').hidden=!m||!all.length;$('tn').textContent=!saved?'Aucune sauvegarde récente connue':m>1?`${m} cartes modifiées`:'1 carte modifiée';$('empty').hidden=all.length>0;document.querySelector('footer').hidden=!all.length;
+  const all=Object.entries(cards),q=low($('q').value.trim()),none=!all.length;
+  const top=finding?null:all.filter(([,c])=>c.vu).sort((a,b)=>b[1].vu-a[1].vu)[0]?.[0];
+  const l=all.filter(([i,c])=>i!==top&&low(c.nom+' '+(c.note||'')).includes(q)).sort((a,b)=>(b[1].fav?1:0)-(a[1].fav?1:0)||(b[1].vu||0)-(a[1].vu||0)||a[1].nom.localeCompare(b[1].nom,'fr'));
+  $('nbc').textContent=none?'':all.length>1?all.length+' cartes':'1 carte';
+  $('head').hidden=finding;$('find').hidden=!finding;$('go').hidden=all.length<5;$('dock').hidden=finding;$('dock').style.justifyContent='flex-end';
+  $('sheet').hidden=none;$('empty').hidden=!none;
+  const m=dirty();$('todo').hidden=!m||none||finding;$('tn').textContent=!saved?'Aucune sauvegarde récente connue':m>1?`${m} cartes modifiées`:'1 carte modifiée';document.querySelector('footer').hidden=none||finding;
+  hero(top);
   $('grid').replaceChildren(...l.map(([id,c])=>{
-    const b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('span'),k=okCol(c.col);
-    b.className='card';b.style.background=k;b.style.color=inkOn(k);n.textContent=c.nom;
-    s.append(pic(logoOf(c))||'',c.fav?'★ Favori':'');b.append(n,s);b.onclick=()=>open(id);return b}));
-  if(q&&!l.length)say('Aucune carte ne correspond.');else if(q)say('');else if(ready)say(note);
+    const b=document.createElement('button'),t=document.createElement('span'),n=document.createElement('b'),g=logoOf(c),i=pic(g),k=okCol(c.col);
+    b.className='card';t.className='tile';n.textContent=c.nom;
+    if(i){t.append(i);edge(g,t)}else{t.style.background=k;t.style.color=inkOn(k);t.textContent=[...c.nom][0].toUpperCase();t.setAttribute('aria-hidden','true')}
+    if(c.fav){const f=document.createElement('span');f.className='star';f.style.fontSize='15px';f.textContent='★';f.title='Favori';t.append(f)}
+    b.append(t,n);b.onclick=()=>open(id);return b}));
+  if(q&&!l.length)say('Aucune carte ne correspond.');else if(finding)say('');else if(ready)say(note);
+}
+// Dernière carte ouverte, code visible dès l'ouverture de l'appli
+function hero(id){
+  $('herow').hidden=!id;if(!id)return;
+  const c=cards[id],k=okCol(c.col),h=$('hero'),n=document.createElement('b'),d=document.createElement('span'),t=document.createElement('i');
+  h.style.background=k;h.style.color=inkOn(k);n.textContent=c.nom;d.textContent='Dernière utilisée';$('ht').replaceChildren(pic(logoOf(c))||'',n,d);
+  t.textContent=c.num;$('hc').className='';$('hc').replaceChildren();
+  try{const v=svg(c);$('hc').innerHTML=v.s;if(SQ.includes(v.f))$('hc').className='sq';else $('hc').firstElementChild.setAttribute('preserveAspectRatio','none')}catch{}
+  $('hc').append(t);h.onclick=()=>open(id);
 }
 let ready=true,note='';
 // Rappel : on compare les cartes à l'empreinte de la dernière sauvegarde (ni l'ordre ni les favoris ne comptent)
@@ -175,7 +216,7 @@ function svg(c){
   return {f,s:bwipjs.toSVG(o)};
 }
 function open(id){
-  cur=id;const c=cards[id];c.vu=Date.now();keep(); // la liste se retrie à la fermeture
+  cur=id;const c=cards[id];c.vu=Date.now();note='';keep(); // la liste se retrie à la fermeture
   $('sn').textContent=c.nom;$('sl').replaceChildren(pic(logoOf(c))||'');$('sl').hidden=!logoOf(c);$('dig').textContent=c.num;notes(false);$('nb').hidden=false;
   $('fav').textContent=c.fav?'★ Favori':'☆ Favori';$('copy').textContent='Copier';$('del').textContent='Supprimer';clearTimeout(delT);
   $('bar').replaceChildren();
@@ -186,7 +227,7 @@ function open(id){
 // Les notes restent masquées à chaque ouverture : elles peuvent contenir un code
 function notes(on){$('dn').textContent=on?cards[cur]?.note||'':'';$('dn').hidden=!on;$('nb').textContent=!cards[cur]?.note?'Ajouter une note':on?'Masquer les notes':'Montrer les notes';$('nb').setAttribute('aria-expanded',on)}
 $('nb').onclick=()=>{if(cards[cur].note)return notes($('dn').hidden);$('edit').onclick();$('note').focus();$('note').scrollIntoView({block:'center'})};
-$('show').addEventListener('close',()=>{notes(false);draw()});
+$('show').addEventListener('close',()=>{notes(false);if(finding&&!$('form').open)stopFind();else{draw();scrollTo(0,0)}});
 $('close').onclick=()=>$('show').close();
 $('fav').onclick=()=>{cards[cur]={...cards[cur],fav:!cards[cur].fav};$('fav').textContent=cards[cur].fav?'★ Favori':'☆ Favori';draw();put(cur)};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(cards[cur].num);$('copy').textContent='Copié'}catch{$('copy').textContent='Copie refusée'}};
@@ -363,9 +404,12 @@ $('lweb').onclick=async()=>{
   }catch{m('Recherche impossible : vérifie ta connexion.')}
 };
 $('q').oninput=draw;
+$('go').onclick=()=>{finding=true;draw();scrollTo(0,0);$('q').focus()};
+const stopFind=()=>{finding=false;$('q').value='';draw();scrollTo(0,0)};
+$('stop').onclick=stopFind;$('q').onkeydown=e=>{if(e.key==='Escape')stopFind();if(e.key==='Enter')$('q').blur()};
 draw();
 // Version : à augmenter à chaque publication. Au retour dans l'appli, une version plus récente se charge seule.
-const V=8;$('ver').textContent='Version '+V+'.';
+const V=9;$('ver').textContent='Version '+V+'.';
 async function fresh(){
   try{
     const n=+(await(await fetch('index.html',{cache:'no-store'})).text()).match(/const V=(\d+)/)?.[1];
