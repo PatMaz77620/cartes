@@ -49,7 +49,7 @@ main{flex:1;background:var(--sheet);border-radius:32px 32px 0 0;padding:24px 14p
 #lg{display:flex!important;align-items:center;gap:10px;min-height:52px}#lw{display:grid;gap:6px}#lw small{font-size:14px}#lres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#lres:empty,#lmsg:empty{display:none}#lres button{background:#fff;border:1.5px solid var(--line);height:72px;padding:8px}#lres img{width:100%;height:100%;object-fit:contain;display:block}#lf{position:relative;min-height:44px;border-radius:12px;place-items:center;align-content:center;cursor:pointer}#lf:focus-within{outline:3px solid #2f6bff}#lfile{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}#lg input{width:22px;height:22px}
 #empty{text-align:center;padding:26px 16px 40px}#empty p{max-width:36ch;margin:12px auto 20px}#empty h2{font-size:24px;line-height:1.1;margin:18px 0 0}
 #empty button{margin:4px}#add2{background:transparent;color:inherit;border:1.5px solid var(--line)}
-footer{display:flex;flex-wrap:wrap;gap:10px;padding:6px 4px 0}footer p{flex:1 0 100%;margin:0;font-size:14px}
+footer{display:flex;flex-wrap:wrap;gap:10px;padding:6px 4px 0}footer p{flex:1 0 100%;margin:6px 0 0;font-size:min(13px,3.3vw);line-height:1.6;white-space:nowrap}
 #empty svg{width:min(300px,80%)}
 </style>
 <header id="head"><h1>Mes cartes</h1><span id="nbc"></span></header>
@@ -64,7 +64,7 @@ footer{display:flex;flex-wrap:wrap;gap:10px;padding:6px 4px 0}footer p{flex:1 0 
 <main id="sheet"><div id="todo" hidden><p><b>Sauvegarde à réaliser</b><span id="tn"></span></p><button class="go" id="tb">Sauvegarder</button></div>
 <div id="grid"></div>
 
-<footer><button class="line" id="exp">Sauvegarder mes cartes</button><button class="line" id="rest">Restaurer une sauvegarde</button><p>Tes cartes sont enregistrées uniquement sur ce téléphone. Fais une sauvegarde de temps en temps. <span id="ver"></span></p><input type="file" id="rfile" accept="application/json,.json" hidden></footer></main>
+<footer><button class="line" id="exp">Sauvegarder mes cartes</button><button class="line" id="rest">Restaurer une sauvegarde</button><p>Infos des cartes enregistrées sur ce téléphone uniquement<br><span id="ver"></span></p><input type="file" id="rfile" accept="application/json,.json" hidden></footer></main>
 <nav id="dock"><button id="go"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>Chercher</button><button id="add" aria-label="Ajouter une carte"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg></button></nav>
 
 <style>
@@ -186,7 +186,7 @@ $('exp').onclick=$('tb').onclick=async()=>{
   try{
     if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
     else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
-    isSaved();note=`${n} carte${n>1?'s':''} dans la sauvegarde. Elle contient aussi tes notes : garde-la pour toi.`;draw();
+    isSaved();note='';draw();
   }catch(e){if(e.name!=='AbortError')say('La sauvegarde n’a pas pu être créée.')}
 };
 $('rest').onclick=$('rest2').onclick=()=>$('rfile').click();
@@ -201,7 +201,7 @@ $('rfile').onchange=async()=>{
     const id=newId();cards[id]={nom:T(c.nom,60),num,fmt,col:okCol(T(c.col,7)),note:T(c.note,200),logo:pic(c.logo)?c.logo:'',nologo:!!c.nologo,fav:!!c.fav,vu:+c.vu||0};a++;
   }
   if(vide&&a)isSaved();
-  note=`${a} carte${a>1?'s restaurées':' restaurée'}.${d?` ${d} déjà présente${d>1?'s':''}.`:''}`;put();draw();
+  note='';put();draw();
 };
 
 // ---- Affichage du code
@@ -373,7 +373,7 @@ $('file').onchange=async()=>{
     out.push({c:{...r,nom:n,logo:l},m:r?(n?'Carte lue. Vérifie, puis enregistre.':'Code lu, mais pas l’enseigne : indique-la.'):`${n?'Enseigne lue, mais pas le code':'Rien n’a pu être lu'}${many?` sur l’image ${i+1}`:''}. Recadre l’image sur le code, ou tape le numéro.`});
   }
   $('save').disabled=false;
-  if(many){note=[added&&`${added} carte${added>1?'s ajoutées':' ajoutée'}.`,logos&&`${logos} logo${logos>1?'s ajoutés':' ajouté'}.`,dup&&`${dup} déjà présente${dup>1?'s':''}.`].filter(Boolean).join(' ');draw()}
+  if(many){note='';draw()}
   if(!$('form').open)return;
   if(many){queue=out;return next()}
   const o=out[0];
@@ -409,7 +409,7 @@ const stopFind=()=>{finding=false;$('q').value='';draw();scrollTo(0,0)};
 $('stop').onclick=stopFind;$('q').onkeydown=e=>{if(e.key==='Escape')stopFind();if(e.key==='Enter')$('q').blur()};
 draw();
 // Version : à augmenter à chaque publication. Au retour dans l'appli, une version plus récente se charge seule.
-const V=9;$('ver').textContent='Version '+V+'.';
+const V=10;$('ver').textContent='Version '+V;
 async function fresh(){
   try{
     const n=+(await(await fetch('index.html',{cache:'no-store'})).text()).match(/const V=(\d+)/)?.[1];
