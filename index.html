@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mes cartes</title>
+<meta name="description" content="Portefeuille de cartes de fidélité, sans publicité. Les cartes restent sur l'appareil.">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';worker-src 'self' blob:;style-src 'self' 'unsafe-inline';img-src 'self' data: blob: https://upload.wikimedia.org;connect-src 'self' data: https://commons.wikimedia.org https://upload.wikimedia.org;object-src 'none';base-uri 'none';form-action 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mes cartes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffd23f" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#1c190f" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:Figtree;src:url(vendor/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#1c190f);--ink:light-dark(#1b1810,#fbf3da);--panel:light-dark(#fff,#2b2719);--line:light-dark(#8a7c4a,#8d8260);--btn:light-dark(#1b1810,#ffd23f);--on:light-dark(#fff,#1b1810)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;padding:0 16px;font-weight:600;cursor:pointer;background:transparent}
+.go{background:var(--btn);color:var(--on)}.line{border:1.5px solid var(--line)}
+input:not([type=checkbox],[type=file]),select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--panel)}
+:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+[hidden]{display:none!important}
+dialog{border:0;padding:0;color:var(--ink);background:var(--panel)}dialog::backdrop{background:#000a}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header,main{max-width:1000px;margin:auto;padding:0 16px}
+header{padding-top:calc(20px + env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:32px;line-height:1.05;font-weight:800;margin:0}
+#q{flex:1 0 100%}#state{margin:12px 0 0;font-size:14px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:18px 0 40px}
+.card{aspect-ratio:1.586;height:auto;border-radius:14px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 3px 0 #0003;overflow:hidden}
+.card b{font-size:20px;line-height:1.1;font-weight:800;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card span{font-size:13px;display:flex;justify-content:space-between;align-items:flex-end}.logo{width:52px;height:52px;border-radius:50%;background:#fff;flex:none}
+#lg{display:flex!important;align-items:center;gap:10px;min-height:52px}#lw{display:grid;gap:6px}#lw small{font-size:14px}#lres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#lres:empty,#lmsg:empty{display:none}#lres button{background:#fff;border:1.5px solid var(--line);height:72px;padding:8px}#lres img{width:100%;height:100%;object-fit:contain;display:block}#lf{position:relative;min-height:44px;border-radius:12px;place-items:center;align-content:center;cursor:pointer}#lf:focus-within{outline:3px solid #2f6bff}#lfile{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}#lg input{width:22px;height:22px}
+#empty{text-align:center;padding:26px 0 40px}#empty p{max-width:36ch;margin:12px auto 20px}#empty h2{font-size:24px;line-height:1.1;margin:18px 0 0}
+#empty button{margin:4px}#add2{background:transparent;color:inherit;border:1.5px solid var(--line)}
+footer{display:flex;flex-wrap:wrap;gap:10px;padding:6px 0 calc(28px + env(safe-area-inset-bottom))}footer p{flex:1 0 100%;margin:0;font-size:14px}
+#empty svg{width:min(300px,80%)}
+</style>
+<header><h1>Mes cartes</h1><button class="go" id="add">Ajouter une carte</button>
+<input id="q" type="search" placeholder="Chercher une carte" aria-label="Chercher une carte" hidden></header>
+<main><p id="state" role="status">Chargement de tes cartes…</p>
+<div id="grid"></div>
+<section id="empty" hidden>
+<svg viewBox="0 0 300 200" aria-hidden="true"><g transform="rotate(-10 150 110)"><rect x="55" y="22" width="190" height="120" rx="13" fill="#0a7d5a"/></g><g transform="rotate(-3 150 110)"><rect x="55" y="40" width="190" height="120" rx="13" fill="#e4432d"/></g><g transform="rotate(5 150 110)"><rect x="55" y="62" width="190" height="120" rx="13" fill="#2450c8"/><rect x="72" y="106" width="156" height="60" rx="6" fill="#fff"/><path d="M82 114v44M88 114v44M97 114v44M108 114v44M113 114v44M124 114v44M136 114v44M141 114v44M152 114v44M161 114v44M166 114v44M178 114v44M189 114v44M194 114v44M205 114v44M217 114v44" stroke="#111" stroke-width="3.4"/><rect x="72" y="80" width="80" height="11" rx="5" fill="#fff"/></g></svg>
+<h2>Ton portefeuille est vide</h2>
+<p>Restaure ta sauvegarde, ou importe d'un coup des captures d'écran de tes cartes.</p>
+<button class="go" id="rest2">Restaurer ma sauvegarde</button> <button class="go" id="add2">Importer des captures</button></section>
+<footer><button class="line" id="exp">Sauvegarder mes cartes</button><button class="line" id="rest">Restaurer une sauvegarde</button><p>Tes cartes sont enregistrées uniquement sur ce téléphone. Fais une sauvegarde de temps en temps.</p><input type="file" id="rfile" accept="application/json,.json" hidden></footer></main>
+
+<style>
+#form{width:min(480px,100%);max-height:calc(96dvh - env(safe-area-inset-top));border-radius:20px;padding:20px 16px;margin:auto}
+#form h2{margin:0 0 14px;font-size:24px;line-height:1.1}#form form{display:grid;gap:14px}
+#form label{display:grid;gap:5px;font-weight:600;font-size:15px}
+#pick{border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center;cursor:pointer;position:relative}
+#pick small{font-weight:400;font-size:14px}#file{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#pick:focus-within{outline:3px solid #2f6bff}
+#msg{margin:0;font-size:15px}#msg:empty{display:none}
+#cols{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}#cols legend{font-weight:600;font-size:15px;padding:0 0 5px}
+#cols button{width:44px;padding:0;border-radius:50%}#cols [aria-pressed=true]{box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1}
+</style>
+<dialog id="form" aria-labelledby="ft"><h2 id="ft">Ajouter une carte</h2><form id="f">
+<label id="pick"><span id="pickt">Photo ou capture d'écran</span><small>L'enseigne et le code sont lus automatiquement, sur ton téléphone. Tu peux en choisir plusieurs.</small><input type="file" id="file" accept="image/*" multiple></label>
+<p id="msg" role="status"></p>
+<label>Enseigne<input id="nom" list="ens" required maxlength="60" autocomplete="off"></label><datalist id="ens"></datalist>
+<label>Numéro du code<input id="num" required maxlength="1500" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<label>Type de code<select id="fmt"></select></label>
+<fieldset id="cols"><legend>Couleur</legend></fieldset>
+<label id="lg" hidden><input type="checkbox" id="lon" checked><span id="lp"></span>Afficher le logo</label>
+<label id="lf" class="line"><span id="lft">Choisir un logo</span><input type="file" id="lfile" accept="image/*"></label>
+<div id="lw"><button type="button" id="lweb" class="line">Chercher le logo sur internet</button><div id="lres"></div><small id="lmsg" role="status"></small></div>
+<label>Note (facultatif)<input id="note" maxlength="200" autocomplete="off"></label>
+<div class="row"><button type="button" class="line" id="cancel">Annuler</button><button class="go" id="save">Enregistrer</button></div>
+</form></dialog>
+
+<style>
+#show{width:100%;height:100%;max-width:none;max-height:none;background:#fff;color:#111;color-scheme:light}
+#show[open]{display:flex;flex-direction:column}
+#top{padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between}#top h2{margin:0;font-size:28px;line-height:1.1;overflow-wrap:anywhere}
+#code{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:18px;text-align:center}
+#bar{width:100%;display:flex;justify-content:center}#bar svg{display:block;width:100%;max-width:520px;height:auto;max-height:50vh}#bar.sq svg{max-width:min(320px,45vh)}
+#dig{font-size:24px;font-weight:600;overflow-wrap:anywhere;margin:0;font-variant-numeric:tabular-nums;max-height:4.5em;overflow:auto}#dn{margin:0;font-size:18px;overflow-wrap:anywhere}#nb{border:1.5px solid #777}
+#act{padding:12px 16px calc(20px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:auto}#act button{border:1.5px solid #777;padding:0 8px;flex:1 1 40%}#act .bad{color:#b3200f;border-color:#b3200f}
+</style>
+<dialog id="show" aria-labelledby="sn"><div id="top"><span id="sl"></span><h2 id="sn" style="flex:1"></h2><button id="close" style="background:#fff;color:#111">Fermer</button></div>
+<div id="code"><div id="bar"></div><p id="dig"></p><button id="nb" aria-expanded="false" aria-controls="dn" hidden>Montrer les notes</button><p id="dn" hidden></p></div>
+<div id="act" class="row"><button id="fav"></button><button id="copy">Copier</button><button id="edit">Modifier</button><button id="del" class="bad">Supprimer</button></div></dialog>
+
+<script src="vendor/bwip.js"></script>
+<script src="vendor/zxing.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+// [valeur, libellé, nom ZXing]
+const FM=[['auto','Automatique'],['ean13','EAN-13','EAN_13'],['ean8','EAN-8','EAN_8'],['upca','UPC-A','UPC_A'],['code128','Code 128','CODE_128'],['code39','Code 39','CODE_39'],['interleaved2of5','ITF (2 parmi 5)','ITF'],['rationalizedCodabar','Codabar','CODABAR'],['qrcode','QR code','QR_CODE'],['datamatrix','Data Matrix','DATA_MATRIX'],['azteccode','Aztec','AZTEC'],['pdf417','PDF417','PDF_417']];
+const SQ=['qrcode','datamatrix','azteccode'];
+const CO=['#2450c8','#e4432d','#0a7d5a','#1b1810','#8c2a6b','#f08a1d','#0d8ba8','#ffffff'];
+const CN=['Bleu','Rouge','Vert','Noir','Prune','Orange','Turquoise','Blanc'];
+const EN={Auchan:1,Boulanger:5,Bricomarché:1,Carrefour:0,Castorama:0,Darty:1,Decathlon:0,'E.Leclerc':0,Fnac:5,Ikea:0,Intermarché:1,'Leroy Merlin':2,Marionnaud:4,Monoprix:1,'Nature & Découvertes':2,Nocibé:4,Picard:6,Sephora:3,'Super U':0,Truffaut:2,'Yves Rocher':2};
+$('ens').innerHTML=Object.keys(EN).map(n=>`<option value="${n.replace('&','&amp;')}">`).join('');
+$('fmt').innerHTML=FM.map(f=>`<option value="${f[0]}">${f[1]}</option>`).join('');
+const KEY='cartes-fidelite-v1';
+let cards={},col=null,editId=null,cur=null,queue=[],delT=0;
+try{cards=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(cards));return true}catch{return false}};
+const say=t=>{$('state').textContent=t;$('state').hidden=!t};
+const low=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const inkOn=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return v[0]*.299+v[1]*.587+v[2]*.114>140?'#1b1810':'#fff'};
+const okCol=c=>/^#[0-9a-f]{6}$/i.test(c)?c:CO[0];
+
+const logoOf=c=>c.nologo?'':c.logo||'';
+const pic=l=>{if(!/^data:image\/png;base64,[\w+/=]+$/.test(l||''))return null;const i=new Image();i.src=l;i.alt='';i.className='logo';return i};
+function draw(){
+  const all=Object.entries(cards),q=low($('q').value.trim());
+  const l=all.filter(([,c])=>low(c.nom+' '+(c.note||'')).includes(q)).sort((a,b)=>(b[1].fav?1:0)-(a[1].fav?1:0)||a[1].nom.localeCompare(b[1].nom,'fr'));
+  $('q').hidden=all.length<5&&!q;$('empty').hidden=all.length>0;document.querySelector('footer').hidden=!all.length;
+  $('grid').replaceChildren(...l.map(([id,c])=>{
+    const b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('span'),k=okCol(c.col);
+    b.className='card';b.style.background=k;b.style.color=inkOn(k);n.textContent=c.nom;
+    s.append(pic(logoOf(c))||'',c.fav?'★ Favori':'');b.append(n,s);b.onclick=()=>open(id);return b}));
+  if(q&&!l.length)say('Aucune carte ne correspond.');else if(q)say('');else if(ready)say(note);
+}
+let ready=true,note='';
+
+// ---- Enregistrement : uniquement sur l'appareil
+function put(){
+  if(!keep()){note='La carte n’a pas pu être enregistrée : la mémoire de l’appareil est pleine ou bloquée.';draw()}
+  navigator.storage?.persist?.().catch(()=>{});
+}
+// Une sauvegarde contient tout, notes comprises
+$('exp').onclick=async()=>{
+  const n=Object.keys(cards).length;if(!n){say('Aucune carte à sauvegarder.');return}
+  const f=new File([JSON.stringify({app:'mes-cartes',v:1,cartes:Object.values(cards)})],'mes-cartes.json',{type:'application/json'});
+  try{
+    if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
+    say(`${n} cartes dans la sauvegarde. Elle contient aussi tes notes : garde-la pour toi.`);
+  }catch(e){if(e.name!=='AbortError')say('La sauvegarde n’a pas pu être créée.')}
+};
+$('rest').onclick=$('rest2').onclick=()=>$('rfile').click();
+$('rfile').onchange=async()=>{
+  const f=$('rfile').files[0];$('rfile').value='';if(!f)return;
+  let l;try{l=JSON.parse(await f.text()).cartes;if(!Array.isArray(l))throw 0}catch{say('Ce fichier n’est pas une sauvegarde de Mes cartes.');return}
+  let a=0,d=0;const T=(v,n)=>String(v??'').slice(0,n);
+  for(const c of l){
+    if(!c||!c.nom||!c.num)continue;
+    const num=T(c.num,1500),fmt=FM.some(k=>k[0]===c.fmt)?c.fmt:'auto';
+    if(Object.values(cards).some(x=>x.num===num&&x.nom===c.nom)){d++;continue}
+    cards[newId()]={nom:T(c.nom,60),num,fmt,col:okCol(T(c.col,7)),note:T(c.note,200),logo:pic(c.logo)?c.logo:'',nologo:!!c.nologo,fav:!!c.fav};a++;
+  }
+  note=`${a} carte${a>1?'s restaurées':' restaurée'}.${d?` ${d} déjà présente${d>1?'s':''}.`:''}`;put();draw();
+};
+
+// ---- Affichage du code
+const sumOk=n=>{const d=[...n].map(Number),k=d.pop();return (10-d.reverse().reduce((a,x,i)=>a+x*(i%2?1:3),0)%10)%10===k};
+const guess=n=>/^\d{13}$/.test(n)&&sumOk(n)?'ean13':/^\d{8}$/.test(n)&&sumOk(n)?'ean8':/^\d{12}$/.test(n)&&sumOk(n)?'upca':/^[\x20-\x7e]{1,60}$/.test(n)?'code128':'qrcode';
+function svg(c){
+  const f=c.fmt==='auto'?guess(c.num):c.fmt;let t=c.num;
+  if(f==='rationalizedCodabar'&&!/^[A-D].*[A-D]$/i.test(t))t='A'+t+'A';
+  if(SQ.includes(f)||f==='pdf417')t=unescape(encodeURIComponent(t));
+  const o={bcid:f,text:t,scale:3,paddingwidth:SQ.includes(f)?4:10,backgroundcolor:'ffffff',binarytext:SQ.includes(f)||f==='pdf417'};
+  if(!SQ.includes(f)&&f!=='pdf417')o.height=22;
+  return {f,s:bwipjs.toSVG(o)};
+}
+function open(id){
+  cur=id;const c=cards[id];$('sn').textContent=c.nom;$('sl').replaceChildren(pic(logoOf(c))||'');$('sl').hidden=!logoOf(c);$('dig').textContent=c.num;notes(false);$('nb').hidden=false;
+  $('fav').textContent=c.fav?'★ Favori':'☆ Favori';$('copy').textContent='Copier';$('del').textContent='Supprimer';clearTimeout(delT);
+  $('bar').replaceChildren();
+  try{const r=svg(c);$('bar').innerHTML=r.s;$('bar').className=SQ.includes(r.f)?'sq':''}
+  catch{$('bar').textContent=window.bwipjs?'Ce numéro ne correspond pas au type de code choisi. Touche « Modifier » pour le corriger.':'Code indisponible sans réseau : donne ce numéro en caisse.'}
+  if(!$('show').open)$('show').showModal();
+}
+// Les notes restent masquées à chaque ouverture : elles peuvent contenir un code
+function notes(on){$('dn').textContent=on?cards[cur]?.note||'':'';$('dn').hidden=!on;$('nb').textContent=!cards[cur]?.note?'Ajouter une note':on?'Masquer les notes':'Montrer les notes';$('nb').setAttribute('aria-expanded',on)}
+$('nb').onclick=()=>{if(cards[cur].note)return notes($('dn').hidden);$('edit').onclick();$('note').focus();$('note').scrollIntoView({block:'center'})};
+$('show').addEventListener('close',()=>notes(false));
+$('close').onclick=()=>$('show').close();
+$('fav').onclick=()=>{cards[cur]={...cards[cur],fav:!cards[cur].fav};$('fav').textContent=cards[cur].fav?'★ Favori':'☆ Favori';draw();put(cur)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(cards[cur].num);$('copy').textContent='Copié'}catch{$('copy').textContent='Copie refusée'}};
+$('edit').onclick=()=>{$('show').close();form(cards[cur],cur)};
+$('del').onclick=async()=>{
+  const b=$('del');if(b.textContent!=='Confirmer ?'){b.textContent='Confirmer ?';delT=setTimeout(()=>b.textContent='Supprimer',4000);return}
+  clearTimeout(delT);
+  delete cards[cur];put();$('show').close();draw();
+};
+
+// ---- Formulaire
+function paint(){[...$('cols').querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===col))}
+CO.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.dataset.c=c;b.style.background=c;b.style.border='1.5px solid var(--line)';b.setAttribute('aria-label',CN[i]);b.onclick=()=>{col=c;touched=true;paint()};$('cols').append(b)});
+let touched=false,logo='';
+const setLogo=(l,on=true)=>{logo=l||'';const v=logo;$('lp').replaceChildren(pic(v)||'');$('lg').style.setProperty('display',v?'flex':'none','important');$('lon').checked=on;$('lft').textContent=v?'Changer le logo':'Choisir un logo'};
+function form(c={},id=null,m=''){
+  editId=id;touched=!!c.col;col=c.col||colOf(c.nom||'')||CO[Object.keys(cards).length%(CO.length-1)];
+  $('ft').textContent=id?'Modifier la carte':'Ajouter une carte';
+  $('nom').value=c.nom||'';$('num').value=c.num||'';$('fmt').value=c.fmt||'auto';$('note').value=c.note||'';$('msg').textContent=m;
+  setLogo(c.logo,!c.nologo);$('lres').replaceChildren();$('lmsg').textContent='';$('file').multiple=!id;$('cancel').textContent=queue.length?'Passer':'Annuler';paint();if(!$('form').open)$('form').showModal();
+}
+$('nom').oninput=()=>{const k=Object.keys(EN).find(n=>low(n)===low($('nom').value.trim()));if(k&&!touched){col=CO[EN[k]];paint()}setLogo(logo,$('lon').checked)};
+$('add').onclick=$('add2').onclick=()=>{queue=[];form()};
+const next=()=>{if(queue.length){const x=queue.shift();form(x.c,null,x.m+(queue.length?` Encore ${queue.length} après celle-ci.`:''));$('nom').focus()}else $('form').close()};
+$('cancel').onclick=next;
+$('form').addEventListener('cancel',()=>queue=[]);
+$('f').onsubmit=e=>{
+  e.preventDefault();
+  const c={nom:$('nom').value.trim(),num:$('num').value.trim(),fmt:$('fmt').value,col,note:$('note').value.trim(),logo,nologo:!$('lon').checked,fav:!!cards[editId]?.fav};
+  if(!c.nom||!c.num){$('msg').textContent='Il faut une enseigne et un numéro.';return}
+  if(['auto','ean13','ean8','upca'].includes(c.fmt)&&/^[\d\s]+$/.test(c.num))c.num=c.num.replace(/\s/g,'');
+  if(window.bwipjs)try{svg(c)}catch{$('msg').textContent='Ce numéro ne correspond pas à ce type de code. Vérifie-le, ou choisis « Automatique ».';return}
+  const id=editId||newId();
+  cards[id]=c;keep();ready=true;draw();put(id);next();
+};
+
+// ---- Lecture d'une image
+async function read(file){
+  const u=URL.createObjectURL(file),im=new Image();
+  try{
+    im.src=u;await im.decode();
+    const Z=window.ZXing;if(!Z)throw Error('lib');
+    const h=new Map([[Z.DecodeHintType.TRY_HARDER,true],[Z.DecodeHintType.POSSIBLE_FORMATS,FM.slice(1).map(f=>Z.BarcodeFormat[f[2]])]]);
+    const W=im.naturalWidth,H=im.naturalHeight,cv=document.createElement('canvas'),x=cv.getContext('2d',{willReadFrequently:true});
+    const zones=[[0,0,1,1],[0,0,1,.5],[0,.25,1,.5],[0,.5,1,.5],[.15,.15,.7,.7]];
+    for(const max of [1200,700,2000])for(const z of zones)for(const rot of [0,1]){
+      const w=W*z[2],hh=H*z[3],s=Math.min(max/Math.max(w,hh),2),a=Math.round(w*s),b=Math.round(hh*s);
+      cv.width=rot?b:a;cv.height=rot?a:b;x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
+      if(rot){x.translate(b,0);x.rotate(Math.PI/2)}
+      x.drawImage(im,W*z[0],H*z[1],w,hh,0,0,a,b);
+      try{
+        const r=new Z.MultiFormatReader().decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv))),h);
+        const f=FM.find(k=>k[2]===Z.BarcodeFormat[r.getBarcodeFormat()]),t=r.getText();
+        if(f&&t&&!(['ITF','CODABAR','CODE_39'].includes(f[2])&&t.length<6))return{num:t,fmt:f[0]};
+      }catch{}
+      await new Promise(r=>setTimeout(r));
+    }
+    return null;
+  }catch{return null}finally{URL.revokeObjectURL(u)}
+}
+// Place une zone d'image dans un rond blanc, marges unies retirées
+function fit(im,X,Y,W,H){
+  const c=document.createElement('canvas'),k=Math.min(1,600/Math.max(W,H)),w=c.width=Math.max(1,Math.round(W*k)),h=c.height=Math.max(1,Math.round(H*k)),x=c.getContext('2d',{willReadFrequently:true});
+  x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,X,Y,W,H,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data;let a=w,b=h,e=-1,f=-1;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=(j*w+i)*4;if(Math.max(Math.abs(d[p]-d[0]),Math.abs(d[p+1]-d[1]),Math.abs(d[p+2]-d[2]))>24){if(i<a)a=i;if(i>e)e=i;if(j<b)b=j;if(j>f)f=j}}
+  if(e-a<8||f-b<4)return '';
+  const cw=e-a+1,ch=f-b+1,o=document.createElement('canvas'),g=o.getContext('2d'),s=144*(Math.max(cw,ch)/Math.min(cw,ch)>1.4?.86:.76)/Math.max(cw,ch);
+  o.width=o.height=144;g.beginPath();g.arc(72,72,72,0,7);g.clip();g.fillStyle=`rgb(${d[0]},${d[1]},${d[2]})`;g.fillRect(0,0,144,144);
+  g.imageSmoothingQuality='high';g.drawImage(c,a,b,cw,ch,72-cw*s/2,72-ch*s/2,cw*s,ch*s);
+  const l=o.toDataURL('image/png');return l.length<90000?l:'';
+}
+async function own(file,box){
+  const u=URL.createObjectURL(file),im=new Image();
+  try{im.src=u;await im.decode();const W=im.naturalWidth,H=im.naturalHeight,[a,b,c,d]=box||[0,0,1,1];return fit(im,a*W,b*H,(c-a)*W,(d-b)*H)}catch{return ''}finally{URL.revokeObjectURL(u)}
+}
+// Logo : la pastille ronde à gauche du nom dans une capture Klarna, découpée dans l'image elle-même
+async function badge(file){
+  const u=URL.createObjectURL(file),im=new Image();
+  try{
+    im.src=u;await im.decode();
+    const W=im.naturalWidth,H=im.naturalHeight;if(H<W*1.5)return null;
+    const cv=document.createElement('canvas'),x=cv.getContext('2d',{willReadFrequently:true});
+    const w=Math.round(W*.3),h=Math.round(H*.6);cv.width=w;cv.height=h;x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0);
+    const d=x.getImageData(0,0,w,h).data,at=(a,b)=>(Math.round(b)*w+Math.round(a))*4;
+    const far=(i,j)=>Math.max(Math.abs(d[i]-d[j]),Math.abs(d[i+1]-d[j+1]),Math.abs(d[i+2]-d[j+2]));
+    const A=[...Array(32)].map((_,i)=>[Math.cos(i*Math.PI/16),Math.sin(i*Math.PI/16)]);
+    let best=null; // un disque : extérieur uni, bord différent de l'extérieur, quelle que soit la couleur du fond
+    for(const pt of [360,375,390,393,402,412,414,420,430,440]){ // largeurs d'écran en points
+      const k=W/pt,cx=51.8*k,R=19.6*k,O=21.6*k;
+      for(let y=Math.ceil(O);y<h-O;y++){
+        const ref=at(cx-O,y);let n=0;
+        for(const [c,t] of A){if(far(at(cx+c*R,y+t*R),ref)>10)n++;if(far(at(cx+c*O,y+t*O),ref)<8)n++}
+        if(!best||n>best.n)best={n,cx,y,R};
+      }
+    }
+    if(!best||best.n<60)return null;
+    const o=document.createElement('canvas'),g=o.getContext('2d'),q=best.R*.96;o.width=o.height=144;
+    g.beginPath();g.arc(72,72,72,0,7);g.clip();g.fillStyle='#fff';g.fillRect(0,0,144,144);
+    g.imageSmoothingQuality='high';g.drawImage(im,best.cx-q,best.y-q,2*q,2*q,0,0,144,144);
+    const l=o.toDataURL('image/png');return {...best,l:l.length<90000?l:''};
+  }catch{return null}finally{URL.revokeObjectURL(u)}
+}
+// Nom de l'enseigne, lu sur le téléphone à droite de la pastille Klarna
+let ocr=null;
+const load=u=>new Promise((y,n)=>{const e=document.createElement('script');e.src=u;e.onload=y;e.onerror=n;document.head.append(e)});
+function reader(){return ocr??=(async()=>{
+  await load('vendor/ocr/tesseract.min.js');const at=p=>new URL('vendor/ocr'+p,location.href).href;
+  const w=await Tesseract.createWorker('fra',1,{workerPath:at('/worker.min.js'),corePath:at(''),langPath:at(''),workerBlobURL:false});
+  await w.setParameters({tessedit_pageseg_mode:'7'});return w})().catch(e=>{ocr=null;throw e})}
+async function brand(file,b){
+  if(!b)return '';
+  const u=URL.createObjectURL(file),im=new Image();
+  try{
+    im.src=u;await im.decode();const W=im.naturalWidth,x0=b.cx+b.R*1.3,w=W*.72-x0,h=b.R*1.5,k=90/h,c=document.createElement('canvas'),x=c.getContext('2d');
+    c.width=Math.round(w*k)+40;c.height=130;x.fillStyle='#fff';x.fillRect(0,0,c.width,130);x.drawImage(im,x0,b.y-h/2,w,h,20,20,w*k,90);
+    const g=x.getImageData(20,20,c.width-40,90),d=g.data,lum=i=>d[i]*.3+d[i+1]*.59+d[i+2]*.11,bg=lum(0)<128;
+    for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=bg?255-lum(i):lum(i);
+    x.putImageData(g,20,20);
+    const r=(await(await reader()).recognize(c)).data;if(r.confidence<55)return '';
+    const t=r.text.replace(/\s+/g,' ').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}!.)]+$/gu,'').slice(0,60);
+    return Object.keys(EN).find(n=>low(n)===low(t))||t;
+  }catch{return ''}finally{URL.revokeObjectURL(u)}
+}
+const colOf=n=>{const k=Object.keys(EN).find(x=>low(x)===low(n));return k?CO[EN[k]]:null};
+const newId=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+$('file').onchange=async()=>{
+  const fs=[...$('file').files];$('file').value='';if(!fs.length)return;
+  const many=fs.length>1,out=[];let added=0,dup=0,logos=0;$('save').disabled=true;
+  for(const [i,f] of fs.entries()){
+    $('msg').textContent=many?`Lecture de l'image ${i+1} sur ${fs.length}…`:'Lecture de la carte…';
+    const bd=await badge(f),l=bd?.l||'',[r,n]=await Promise.all([read(f),brand(f,bd)]);
+    if(!$('form').open)break;
+    const had=many&&r&&Object.entries(cards).find(([,c])=>c.num===r.num);
+    if(had){if(l&&!had[1].logo){cards[had[0]]={...had[1],logo:l};keep();draw();put(had[0]);logos++}else dup++;continue}
+    if(many&&r&&n){
+      const id=newId();cards[id]={nom:n,...r,col:colOf(n)||CO[Object.keys(cards).length%(CO.length-1)],note:'',logo:l,fav:false};
+      keep();ready=true;draw();put(id);added++;continue;
+    }
+    out.push({c:{...r,nom:n,logo:l},m:r?(n?'Carte lue. Vérifie, puis enregistre.':'Code lu, mais pas l’enseigne : indique-la.'):`${n?'Enseigne lue, mais pas le code':'Rien n’a pu être lu'}${many?` sur l’image ${i+1}`:''}. Recadre l’image sur le code, ou tape le numéro.`});
+  }
+  $('save').disabled=false;
+  if(many){note=[added&&`${added} carte${added>1?'s ajoutées':' ajoutée'}.`,logos&&`${logos} logo${logos>1?'s ajoutés':' ajouté'}.`,dup&&`${dup} déjà présente${dup>1?'s':''}.`].filter(Boolean).join(' ');draw()}
+  if(!$('form').open)return;
+  if(many){queue=out;return next()}
+  const o=out[0];
+  if(o.c.num){$('num').value=o.c.num;$('fmt').value=o.c.fmt}
+  if(o.c.logo)setLogo(o.c.logo);
+  if(o.c.nom&&!$('nom').value){$('nom').value=o.c.nom;$('nom').oninput()}
+  $('msg').textContent=o.m;if(!$('nom').value)$('nom').focus();
+};
+$('lfile').onchange=async()=>{
+  const f=$('lfile').files[0];$('lfile').value='';if(!f)return;
+  const l=await own(f);if(l)setLogo(l);else $('msg').textContent='Cette image ne peut pas servir de logo. Choisis-en une autre.';
+};
+$('lweb').onclick=async()=>{
+  const n=$('nom').value.trim(),m=t=>$('lmsg').textContent=t;$('lres').replaceChildren();
+  if(!n)return m('Indique d’abord l’enseigne.');
+  m('Recherche…');
+  const get=async q=>{const r=await fetch('https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrnamespace:6,gsrlimit:12,gsrsearch:q,prop:'imageinfo',iiprop:'url|mime',iiurlwidth:330}));if(!r.ok)throw 0;return Object.values((await r.json()).query?.pages||{}).sort((a,b)=>a.index-b.index).filter(p=>/^image\/(png|jpeg|svg|gif|webp)/.test(p.imageinfo?.[0]?.mime))};
+  try{
+    let l=await get('intitle:logo '+n);if(!l.length)l=await get(n+' logo');
+    if($('nom').value.trim()!==n)return m('');
+    if(!l.length)return m('Rien trouvé. Enregistre une image du logo dans tes photos, puis touche « Choisir un logo ».');
+    $('lres').replaceChildren(...l.slice(0,9).map(p=>{
+      const b=document.createElement('button'),i=new Image(),u=p.imageinfo[0].thumburl||p.imageinfo[0].url;
+      b.type='button';b.setAttribute('aria-label',p.title.replace(/^[^:]+:/,''));i.src=u;i.alt='';i.crossOrigin='anonymous';b.append(i);
+      b.onclick=async()=>{m('Un instant…');try{const r=await fetch(u);if(!r.ok)throw 0;const g=await own(await r.blob());if(!g)throw 0;setLogo(g);$('lres').replaceChildren();m('Logo choisi. Touche « Enregistrer ».')}catch{m('Cette image n’a pas pu être récupérée. Choisis-en une autre.')}};
+      return b}));
+    m('Touche le bon logo (images de Wikimedia Commons).');
+  }catch{m('Recherche impossible : vérifie ta connexion.')}
+};
+$('q').oninput=draw;
+draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
