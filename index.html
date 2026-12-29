@@ -115,7 +115,7 @@ const logoOf=c=>c.nologo?'':c.logo||'';
 const pic=l=>{if(!/^data:image\/png;base64,[\w+/=]+$/.test(l||''))return null;const i=new Image();i.src=l;i.alt='';i.className='logo';return i};
 function draw(){
   const all=Object.entries(cards),q=low($('q').value.trim());
-  const l=all.filter(([,c])=>low(c.nom+' '+(c.note||'')).includes(q)).sort((a,b)=>(b[1].fav?1:0)-(a[1].fav?1:0)||a[1].nom.localeCompare(b[1].nom,'fr'));
+  const l=all.filter(([,c])=>low(c.nom+' '+(c.note||'')).includes(q)).sort((a,b)=>(b[1].fav?1:0)-(a[1].fav?1:0)||(b[1].vu||0)-(a[1].vu||0)||a[1].nom.localeCompare(b[1].nom,'fr'));
   $('q').hidden=all.length<5&&!q;$('empty').hidden=all.length>0;document.querySelector('footer').hidden=!all.length;
   $('grid').replaceChildren(...l.map(([id,c])=>{
     const b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('span'),k=okCol(c.col);
@@ -149,7 +149,7 @@ $('rfile').onchange=async()=>{
     if(!c||!c.nom||!c.num)continue;
     const num=T(c.num,1500),fmt=FM.some(k=>k[0]===c.fmt)?c.fmt:'auto';
     if(Object.values(cards).some(x=>x.num===num&&x.nom===c.nom)){d++;continue}
-    cards[newId()]={nom:T(c.nom,60),num,fmt,col:okCol(T(c.col,7)),note:T(c.note,200),logo:pic(c.logo)?c.logo:'',nologo:!!c.nologo,fav:!!c.fav};a++;
+    cards[newId()]={nom:T(c.nom,60),num,fmt,col:okCol(T(c.col,7)),note:T(c.note,200),logo:pic(c.logo)?c.logo:'',nologo:!!c.nologo,fav:!!c.fav,vu:+c.vu||0};a++;
   }
   note=`${a} carte${a>1?'s restaurées':' restaurée'}.${d?` ${d} déjà présente${d>1?'s':''}.`:''}`;put();draw();
 };
@@ -166,7 +166,8 @@ function svg(c){
   return {f,s:bwipjs.toSVG(o)};
 }
 function open(id){
-  cur=id;const c=cards[id];$('sn').textContent=c.nom;$('sl').replaceChildren(pic(logoOf(c))||'');$('sl').hidden=!logoOf(c);$('dig').textContent=c.num;notes(false);$('nb').hidden=false;
+  cur=id;const c=cards[id];c.vu=Date.now();keep(); // la liste se retrie à la fermeture
+  $('sn').textContent=c.nom;$('sl').replaceChildren(pic(logoOf(c))||'');$('sl').hidden=!logoOf(c);$('dig').textContent=c.num;notes(false);$('nb').hidden=false;
   $('fav').textContent=c.fav?'★ Favori':'☆ Favori';$('copy').textContent='Copier';$('del').textContent='Supprimer';clearTimeout(delT);
   $('bar').replaceChildren();
   try{const r=svg(c);$('bar').innerHTML=r.s;$('bar').className=SQ.includes(r.f)?'sq':''}
@@ -176,7 +177,7 @@ function open(id){
 // Les notes restent masquées à chaque ouverture : elles peuvent contenir un code
 function notes(on){$('dn').textContent=on?cards[cur]?.note||'':'';$('dn').hidden=!on;$('nb').textContent=!cards[cur]?.note?'Ajouter une note':on?'Masquer les notes':'Montrer les notes';$('nb').setAttribute('aria-expanded',on)}
 $('nb').onclick=()=>{if(cards[cur].note)return notes($('dn').hidden);$('edit').onclick();$('note').focus();$('note').scrollIntoView({block:'center'})};
-$('show').addEventListener('close',()=>notes(false));
+$('show').addEventListener('close',()=>{notes(false);draw()});
 $('close').onclick=()=>$('show').close();
 $('fav').onclick=()=>{cards[cur]={...cards[cur],fav:!cards[cur].fav};$('fav').textContent=cards[cur].fav?'★ Favori':'☆ Favori';draw();put(cur)};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(cards[cur].num);$('copy').textContent='Copié'}catch{$('copy').textContent='Copie refusée'}};
@@ -205,7 +206,7 @@ $('cancel').onclick=next;
 $('form').addEventListener('cancel',()=>queue=[]);
 $('f').onsubmit=e=>{
   e.preventDefault();
-  const c={nom:$('nom').value.trim(),num:$('num').value.trim(),fmt:$('fmt').value,col,note:$('note').value.trim(),logo,nologo:!$('lon').checked,fav:!!cards[editId]?.fav};
+  const c={nom:$('nom').value.trim(),num:$('num').value.trim(),fmt:$('fmt').value,col,note:$('note').value.trim(),logo,nologo:!$('lon').checked,fav:!!cards[editId]?.fav,vu:cards[editId]?.vu||0};
   if(!c.nom||!c.num){$('msg').textContent='Il faut une enseigne et un numéro.';return}
   if(['auto','ean13','ean8','upca'].includes(c.fmt)&&/^[\d\s]+$/.test(c.num))c.num=c.num.replace(/\s/g,'');
   if(window.bwipjs)try{svg(c)}catch{$('msg').textContent='Ce numéro ne correspond pas à ce type de code. Vérifie-le, ou choisis « Automatique ».';return}
