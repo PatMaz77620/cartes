@@ -29,7 +29,7 @@ header,main{max-width:1000px;margin:auto;padding:0 16px}
 header{padding-top:calc(20px + env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 h1{font-size:32px;line-height:1.05;font-weight:800;margin:0}
 #q{flex:1 0 100%}#state{margin:12px 0 0;font-size:14px}
-#todo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--panel);border:1.5px solid var(--line)}#todo p{margin:0;line-height:1.3}#todo span{display:block;font-size:14px}#todo button{flex:none}
+#todo{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:2;box-shadow:0 6px 18px #0003;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--panel);border:1.5px solid var(--line)}#todo p{margin:0;line-height:1.3}#todo span{display:block;font-size:14px}#todo button{flex:none}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:18px 0 40px}
 .card{aspect-ratio:1.586;height:auto;border-radius:14px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 3px 0 #0003;overflow:hidden}
 .card b{font-size:20px;line-height:1.1;font-weight:800;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -118,7 +118,7 @@ const pic=l=>{if(!/^data:image\/png;base64,[\w+/=]+$/.test(l||''))return null;co
 function draw(){
   const all=Object.entries(cards),q=low($('q').value.trim());
   const l=all.filter(([,c])=>low(c.nom+' '+(c.note||'')).includes(q)).sort((a,b)=>(b[1].fav?1:0)-(a[1].fav?1:0)||(b[1].vu||0)-(a[1].vu||0)||a[1].nom.localeCompare(b[1].nom,'fr'));
-  $('q').hidden=all.length<5&&!q;$('todo').hidden=!dirty.length||!all.length;$('tn').textContent=dirty.length>1?`${dirty.length} cartes modifiées`:'1 carte modifiée';$('empty').hidden=all.length>0;document.querySelector('footer').hidden=!all.length;
+  $('q').hidden=all.length<5&&!q;const m=dirty();$('todo').hidden=!m||!all.length;$('tn').textContent=!saved?'Aucune sauvegarde récente connue':m>1?`${m} cartes modifiées`:'1 carte modifiée';$('empty').hidden=all.length>0;document.querySelector('footer').hidden=!all.length;
   $('grid').replaceChildren(...l.map(([id,c])=>{
     const b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('span'),k=okCol(c.col);
     b.className='card';b.style.background=k;b.style.color=inkOn(k);n.textContent=c.nom;
@@ -126,11 +126,12 @@ function draw(){
   if(q&&!l.length)say('Aucune carte ne correspond.');else if(q)say('');else if(ready)say(note);
 }
 let ready=true,note='';
-// Cartes ajoutées, modifiées ou supprimées depuis la dernière sauvegarde (ni l'ordre ni les favoris ne comptent)
-const KM=KEY+'-a-sauver';let dirty=[];
-try{dirty=JSON.parse(localStorage.getItem(KM))||[]}catch{}
-const setDirty=l=>{dirty=l;try{l.length?localStorage.setItem(KM,JSON.stringify(l)):localStorage.removeItem(KM)}catch{}};
-const mark=id=>{if(!dirty.includes(id))setDirty([...dirty,id])};
+// Rappel : on compare les cartes à l'empreinte de la dernière sauvegarde (ni l'ordre ni les favoris ne comptent)
+const KM=KEY+'-sauvees';let saved=null;
+try{saved=JSON.parse(localStorage.getItem(KM));localStorage.removeItem(KEY+'-a-sauver')}catch{}
+const print=c=>{let h=5381;for(const x of JSON.stringify([c.nom,c.num,c.fmt,c.col,c.note||'',c.logo||'',!!c.nologo]))h=(h*33^x.charCodeAt(0))|0;return h};
+const isSaved=()=>{saved=Object.fromEntries(Object.entries(cards).map(([i,c])=>[i,print(c)]));try{localStorage.setItem(KM,JSON.stringify(saved))}catch{}};
+const dirty=()=>new Set([...Object.keys(cards),...Object.keys(saved||{})].filter(i=>!cards[i]||saved?.[i]!==print(cards[i]))).size;
 
 // ---- Enregistrement : uniquement sur l'appareil
 function put(){
@@ -144,7 +145,7 @@ $('exp').onclick=$('tb').onclick=async()=>{
   try{
     if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
     else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
-    setDirty([]);note=`${n} carte${n>1?'s':''} dans la sauvegarde. Elle contient aussi tes notes : garde-la pour toi.`;draw();
+    isSaved();note=`${n} carte${n>1?'s':''} dans la sauvegarde. Elle contient aussi tes notes : garde-la pour toi.`;draw();
   }catch(e){if(e.name!=='AbortError')say('La sauvegarde n’a pas pu être créée.')}
 };
 $('rest').onclick=$('rest2').onclick=()=>$('rfile').click();
@@ -156,8 +157,9 @@ $('rfile').onchange=async()=>{
     if(!c||!c.nom||!c.num)continue;
     const num=T(c.num,1500),fmt=FM.some(k=>k[0]===c.fmt)?c.fmt:'auto';
     if(Object.values(cards).some(x=>x.num===num&&x.nom===c.nom)){d++;continue}
-    const id=newId();if(!vide)mark(id);cards[id]={nom:T(c.nom,60),num,fmt,col:okCol(T(c.col,7)),note:T(c.note,200),logo:pic(c.logo)?c.logo:'',nologo:!!c.nologo,fav:!!c.fav,vu:+c.vu||0};a++;
+    const id=newId();cards[id]={nom:T(c.nom,60),num,fmt,col:okCol(T(c.col,7)),note:T(c.note,200),logo:pic(c.logo)?c.logo:'',nologo:!!c.nologo,fav:!!c.fav,vu:+c.vu||0};a++;
   }
+  if(vide&&a)isSaved();
   note=`${a} carte${a>1?'s restaurées':' restaurée'}.${d?` ${d} déjà présente${d>1?'s':''}.`:''}`;put();draw();
 };
 
@@ -192,7 +194,7 @@ $('edit').onclick=()=>{$('show').close();form(cards[cur],cur)};
 $('del').onclick=async()=>{
   const b=$('del');if(b.textContent!=='Confirmer ?'){b.textContent='Confirmer ?';delT=setTimeout(()=>b.textContent='Supprimer',4000);return}
   clearTimeout(delT);
-  delete cards[cur];mark(cur);put();$('show').close();draw();
+  delete cards[cur];put();$('show').close();draw();
 };
 
 // ---- Formulaire
@@ -218,7 +220,7 @@ $('f').onsubmit=e=>{
   if(['auto','ean13','ean8','upca'].includes(c.fmt)&&/^[\d\s]+$/.test(c.num))c.num=c.num.replace(/\s/g,'');
   if(window.bwipjs)try{svg(c)}catch{$('msg').textContent='Ce numéro ne correspond pas à ce type de code. Vérifie-le, ou choisis « Automatique ».';return}
   const id=editId||newId();
-  cards[id]=c;mark(id);ready=true;put(id);draw();next();
+  cards[id]=c;ready=true;put(id);draw();next();
 };
 
 // ---- Lecture d'une image
@@ -322,10 +324,10 @@ $('file').onchange=async()=>{
     const bd=await badge(f),l=bd?.l||'',[r,n]=await Promise.all([read(f),brand(f,bd)]);
     if(!$('form').open)break;
     const had=many&&r&&Object.entries(cards).find(([,c])=>c.num===r.num);
-    if(had){if(l&&!had[1].logo){cards[had[0]]={...had[1],logo:l};mark(had[0]);put(had[0]);draw();logos++}else dup++;continue}
+    if(had){if(l&&!had[1].logo){cards[had[0]]={...had[1],logo:l};put(had[0]);draw();logos++}else dup++;continue}
     if(many&&r&&n){
       const id=newId();cards[id]={nom:n,...r,col:colOf(n)||CO[Object.keys(cards).length%(CO.length-1)],note:'',logo:l,fav:false};
-      mark(id);ready=true;put(id);draw();added++;continue;
+      ready=true;put(id);draw();added++;continue;
     }
     out.push({c:{...r,nom:n,logo:l},m:r?(n?'Carte lue. Vérifie, puis enregistre.':'Code lu, mais pas l’enseigne : indique-la.'):`${n?'Enseigne lue, mais pas le code':'Rien n’a pu être lu'}${many?` sur l’image ${i+1}`:''}. Recadre l’image sur le code, ou tape le numéro.`});
   }
@@ -363,7 +365,7 @@ $('lweb').onclick=async()=>{
 $('q').oninput=draw;
 draw();
 // Version : à augmenter à chaque publication. Au retour dans l'appli, une version plus récente se charge seule.
-const V=7;$('ver').textContent='Version '+V+'.';
+const V=8;$('ver').textContent='Version '+V+'.';
 async function fresh(){
   try{
     const n=+(await(await fetch('index.html',{cache:'no-store'})).text()).match(/const V=(\d+)/)?.[1];
