@@ -242,10 +242,13 @@ function fit(im,X,Y,W,H){
   const c=document.createElement('canvas'),k=Math.min(1,600/Math.max(W,H)),w=c.width=Math.max(1,Math.round(W*k)),h=c.height=Math.max(1,Math.round(H*k)),x=c.getContext('2d',{willReadFrequently:true});
   x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,X,Y,W,H,0,0,w,h);
   const d=x.getImageData(0,0,w,h).data;let a=w,b=h,e=-1,f=-1;
-  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=(j*w+i)*4;if(Math.max(Math.abs(d[p]-d[0]),Math.abs(d[p+1]-d[1]),Math.abs(d[p+2]-d[2]))>24){if(i<a)a=i;if(i>e)e=i;if(j<b)b=j;if(j>f)f=j}}
+  // couleur de fond : celle du coin si le bord l'a vraiment, sinon blanc
+  const gap=(p,q)=>Math.max(Math.abs(d[p]-q[0]),Math.abs(d[p+1]-q[1]),Math.abs(d[p+2]-q[2])),edge=q=>{let n=0;for(let i=0;i<w;i++)n+=(gap(i*4,q)<25)+(gap(((h-1)*w+i)*4,q)<25);for(let j=0;j<h;j++)n+=(gap(j*w*4,q)<25)+(gap((j*w+w-1)*4,q)<25);return n/(2*w+2*h)};
+  const k0=[d[0],d[1],d[2]],bgc=edge(k0)>.6?k0:[255,255,255];
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=(j*w+i)*4;if(gap(p,bgc)>24){if(i<a)a=i;if(i>e)e=i;if(j<b)b=j;if(j>f)f=j}}
   if(e-a<8||f-b<4)return '';
   const cw=e-a+1,ch=f-b+1,o=document.createElement('canvas'),g=o.getContext('2d'),s=144*(Math.max(cw,ch)/Math.min(cw,ch)>1.4?.86:.76)/Math.max(cw,ch);
-  o.width=o.height=144;g.beginPath();g.arc(72,72,72,0,7);g.clip();g.fillStyle=`rgb(${d[0]},${d[1]},${d[2]})`;g.fillRect(0,0,144,144);
+  o.width=o.height=144;g.beginPath();g.arc(72,72,72,0,7);g.clip();g.fillStyle=`rgb(${bgc})`;g.fillRect(0,0,144,144);
   g.imageSmoothingQuality='high';g.drawImage(c,a,b,cw,ch,72-cw*s/2,72-ch*s/2,cw*s,ch*s);
   const l=o.toDataURL('image/png');return l.length<90000?l:'';
 }
