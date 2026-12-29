@@ -342,8 +342,8 @@ $('lweb').onclick=async()=>{
     if($('nom').value.trim()!==n)return m('');
     if(!l.length)return m('Rien trouvé. Enregistre une image du logo dans tes photos, puis touche « Choisir un logo ».');
     $('lres').replaceChildren(...l.slice(0,9).map(p=>{
-      const b=document.createElement('button'),i=new Image(),u=p.imageinfo[0].thumburl||p.imageinfo[0].url;
-      b.type='button';b.setAttribute('aria-label',p.title.replace(/^[^:]+:/,''));i.src=u;i.alt='';i.crossOrigin='anonymous';b.append(i);
+      const b=document.createElement('button'),i=new Image(),o=p.imageinfo[0].url;let u=p.imageinfo[0].thumburl||o;
+      b.type='button';b.setAttribute('aria-label',p.title.replace(/^[^:]+:/,''));i.crossOrigin='anonymous';i.alt='';i.onerror=()=>{if(u!==o)i.src=u=o;else{b.remove();if(!$('lres').children.length)m('Images indisponibles pour le moment. Réessaie dans une minute.')}};i.src=u;b.append(i);
       b.onclick=async()=>{m('Un instant…');try{const r=await fetch(u);if(!r.ok)throw 0;const g=await own(await r.blob());if(!g)throw 0;setLogo(g);$('lres').replaceChildren();m('Logo choisi. Touche « Enregistrer ».')}catch{m('Cette image n’a pas pu être récupérée. Choisis-en une autre.')}};
       return b}));
     m('Touche le bon logo (images de Wikimedia Commons).');
